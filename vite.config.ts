@@ -6,6 +6,10 @@ export default defineConfig({
     host: true,
     port: 5173,
   },
+  preview: {
+    host: true,
+    allowedHosts: true,
+  },
   build: {
     target: 'es2022',
     sourcemap: false,
