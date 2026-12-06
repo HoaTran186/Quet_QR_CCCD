@@ -1,0 +1,27 @@
+{
+  "name": "quet-ma-qr-cccd",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Tạo mã QR truy cập và quét mã QR CCCD Việt Nam hiển thị tức thời cục bộ trên điện thoại",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@zxing/browser": "^0.1.5",
+    "@zxing/library": "^0.21.3",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "@types/qrcode": "^1.5.5",
+    "jsdom": "^25.0.1",
+    "typescript": "^5.7.3",
+    "vite": "^6.2.0",
+    "vitest": "^3.0.8"
+  }
+}
