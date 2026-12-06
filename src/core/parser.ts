@@ -25,7 +25,10 @@ export function parseAndValidateCccdPayload(
     return { ok: false, error: createScanError('NOT_CCCD_FORMAT') };
   }
 
-  const sanitized = rawPayload.replace(/^\uFEFF/, '').replace(/\r?\n$/, '');
+  const sanitized = rawPayload
+    .normalize('NFC')
+    .replace(/^\uFEFF/, '')
+    .replace(/[\u0000-\u001F\u007F]/g, '');
   const parts = sanitized.split('|');
 
   if (parts.length < MINIMUM_CCCD_FIELDS) {

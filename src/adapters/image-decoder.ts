@@ -1,9 +1,8 @@
-import { BrowserQRCodeReader } from '@zxing/browser';
-import { DecodeHintType } from '@zxing/library';
 import { createScanError } from '../core/errors';
 import { logDiagnostic } from '../core/logger';
 import { parseAndValidateCccdPayload } from '../core/parser';
 import type { ScanResult } from '../core/types';
+import { decodeQrFromImageBlob } from './qr-engine';
 
 export const ALLOWED_IMAGE_MIME_TYPES = new Set([
   'image/png',
@@ -20,18 +19,9 @@ export interface ImageDecoderDependencies {
   nowMs?: () => number;
 }
 
-async function defaultDecodeFromUrl(objectUrl: string): Promise<string> {
-  const hints = new Map<DecodeHintType, unknown>([
-    [DecodeHintType.CHARACTER_SET, 'UTF-8'],
-    [DecodeHintType.TRY_HARDER, true],
-  ]);
-  const reader = new BrowserQRCodeReader(hints);
-  const result = await reader.decodeFromImageUrl(objectUrl);
-  return result.getText();
-}
-
 /**
- * Decodes a Vietnamese CCCD QR code locally from an uploaded image file (PNG/JPG/WebP <= 10 MB).
+ * Decodes a Vietnamese CCCD QR code locally from an uploaded or natively captured image
+ * (PNG/JPG/WebP <= 10 MB) using the multi-pass offline QR engine (ZXing-C++ WASM + ROI crops).
  * Always revokes temporary ObjectURLs in a finally block and never persists image data.
  */
 export async function scanCccdFromImageFile(
@@ -57,12 +47,14 @@ export async function scanCccdFromImageFile(
 
   const createObjectUrl = deps?.createObjectUrl ?? ((blob: Blob) => URL.createObjectURL(blob));
   const revokeObjectUrl = deps?.revokeObjectUrl ?? ((url: string) => URL.revokeObjectURL(url));
-  const decodeFromUrl = deps?.decodeFromUrl ?? defaultDecodeFromUrl;
+  const decodeImage = deps?.decodeFromUrl
+    ? (objectUrl: string) => deps.decodeFromUrl!(objectUrl)
+    : (objectUrl: string) => decodeQrFromImageBlob(file, objectUrl);
 
   const objectUrl = createObjectUrl(file);
   let rawText: string;
   try {
-    rawText = await decodeFromUrl(objectUrl);
+    rawText = await decodeImage(objectUrl);
   } catch {
     const error = createScanError('QR_NOT_FOUND');
     const durationMs = Math.max(0, Math.round(nowMs() - startTime));

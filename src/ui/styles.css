@@ -244,6 +244,40 @@ body {
   border-radius: 999px;
 }
 
+.camera-tools-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.zoom-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 170px;
+}
+
+.zoom-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  min-width: 68px;
+  font-variant-numeric: tabular-nums;
+}
+
+.zoom-slider {
+  flex: 1;
+  accent-color: var(--primary);
+}
+
 /* Buttons */
 .action-stack {
   display: flex;

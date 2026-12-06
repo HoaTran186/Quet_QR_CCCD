@@ -11,6 +11,7 @@ import {
   MAX_IMAGE_FILE_BYTES,
   scanCccdFromImageFile,
 } from '../../src/adapters/image-decoder';
+import { extractUtf8FromReadResult } from '../../src/adapters/qr-engine';
 import {
   SYNTHETIC_CCCD_WITH_OLD_ID,
   SYNTHETIC_NON_CCCD_ACCESS_QR_URL,
@@ -124,5 +125,14 @@ describe('Fallback Image Upload Flow Integration Tests (T024 & T029)', () => {
     if (result.status === 'error') {
       expect(result.error.code).toBe('NOT_CCCD_FORMAT');
     }
+  });
+
+  it('recovers Vietnamese UTF-8 diacritics cleanly from raw QR bytes even when text had mojibake', () => {
+    const rawUtf8Bytes = new TextEncoder().encode(SYNTHETIC_CCCD_WITH_OLD_ID);
+    const recovered = extractUtf8FromReadResult({
+      text: 'NGUYÃN VÄN MẪU',
+      bytes: rawUtf8Bytes,
+    });
+    expect(recovered).toBe(SYNTHETIC_CCCD_WITH_OLD_ID);
   });
 });

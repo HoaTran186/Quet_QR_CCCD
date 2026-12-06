@@ -57,6 +57,20 @@ describe('CCCD Parser & Validator Unit Tests (T009)', () => {
     }
   });
 
+  it('normalizes NFD Vietnamese text and uppercase gender ("NAM"/"NỮ") to NFC', () => {
+    const nfdPayload =
+      '001200000009||TRẦN THỊ MẪU|15081995|NỮ|Phường Bến Nghé, TP. Hồ Chí Minh|10052021'.normalize(
+        'NFD',
+      );
+    const result = parseAndValidateCccdPayload(nfdPayload, FIXED_NOW);
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.record.gender).toBe('Nữ');
+      expect(result.record.fullName).toBe('TRẦN THỊ MẪU');
+      expect(result.record.permanentAddress).toBe('Phường Bến Nghé, TP. Hồ Chí Minh');
+    }
+  });
+
   it('rejects Access QR URL and VietQR payloads with NOT_CCCD_FORMAT', () => {
     const accessQrRes = parseAndValidateCccdPayload(SYNTHETIC_NON_CCCD_ACCESS_QR_URL, FIXED_NOW);
     expect(accessQrRes.ok).toBe(false);

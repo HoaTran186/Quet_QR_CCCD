@@ -30,9 +30,12 @@ export function isValidPermanentAddress(value: string): boolean {
 }
 
 export function parseGender(value: string): CitizenGender | null {
-  const normalized = value.trim();
-  if (normalized === 'Nam' || normalized === 'Nữ') {
-    return normalized;
+  const normalized = value.normalize('NFC').trim().toLowerCase();
+  if (normalized === 'nam') {
+    return 'Nam';
+  }
+  if (normalized === 'nữ') {
+    return 'Nữ';
   }
   return null;
 }
